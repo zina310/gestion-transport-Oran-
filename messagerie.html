@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body data-page="messagerie">
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">DP</div>
+            <div>
+                <h2 data-i18n="logoTitle">DriverPanel</h2>
+                <p data-i18n="logoSubtitle">Conducteur</p>
+            </div>
+        </div>
+
+        <div>
+        <div class="sidebar-section-title" data-i18n="navSection">Navigation</div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span data-i18n="navDashboard">Dashboard</span>
+            </a>
+            <a href="missions.html" class="nav-item">
+                <i data-lucide="truck"></i>
+                <span data-i18n="navMissions">Missions</span>
+            </a>
+            <a href="messagerie.html" class="nav-item active">
+                <i data-lucide="message-circle"></i>
+                <span data-i18n="navMessagerie">Messagerie</span>
+            </a>
+            <a href="signalement.html" class="nav-item">
+                <i data-lucide="alert-triangle"></i>
+                <span data-i18n="navSignalement">Signalement</span>
+            </a>
+            <a href="historique.html" class="nav-item">
+                <i data-lucide="history"></i>
+                <span data-i18n="navHistory">Historique</span>
+            </a>
+            <a href="parametres.html" class="nav-item">
+                <i data-lucide="settings"></i>
+                <span data-i18n="navSettings">Paramètres</span>
+            </a>
+        </nav>
+        </div>
+
+        <nav class="nav-menu sidebar-bottom">
+            <a href="aide.html" class="nav-item">
+                <i data-lucide="help-circle"></i>
+                <span data-i18n="navHelp">Help</span>
+            </a>
+            <a href="deconnexion.html" class="nav-item logout">
+                <i data-lucide="log-out"></i>
+                <span data-i18n="navLogout">Log out</span>
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="mobile-menu-btn" id="menuToggle" type="button" aria-label="Ouvrir le menu">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="greeting">
+                <h1 data-i18n="greetingTitle">Bonjour Ahmed 👋</h1>
+                <p data-i18n="greetingSubtitle">Bon retour sur ton tableau de bord</p>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="lang-dropdown" id="langDropdown">
+                    <button id="langToggle" class="lang-btn active">
+                        <span id="langCurrent">FR</span>
+                        <i data-lucide="chevron-down" class="chevron"></i>
+                    </button>
+                    <div class="lang-options hidden" id="langOptions">
+                        <button id="btn-fr" class="lang-btn" data-lang="fr" onclick="translatePage('fr')">FR</button>
+                        <button id="btn-en" class="lang-btn" data-lang="en" onclick="translatePage('en')">EN</button>
+                        <button id="btn-ar" class="lang-btn" data-lang="ar" onclick="translatePage('ar')">AR</button>
+                    </div>
+                </div>
+
+                <div class="dark-mode-switch" style="display:inline-flex; align-items:center; margin-right:10px;">
+                    <input type="checkbox" id="darkToggle" aria-label="Mode sombre" />
+                    <label for="darkToggle" class="toggle-label" style="cursor:pointer;">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button id="profileButton" class="profile-card" type="button" aria-expanded="false" aria-controls="profilePanel">
+                    <div class="profile-square" id="profileInitials">AH</div>
+                    <span class="profile-name" data-i18n="profileName">Conducteur</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="profilePanel" class="profile-panel hidden" role="dialog" aria-modal="true" aria-label="Profil conducteur">
+            <div class="profile-panel-inner">
+                <button type="button" id="closeProfilePanel" class="close-panel" aria-label="Fermer">×</button>
+                <h3 data-i18n="profileTitle">Profil Conducteur</h3>
+                <p><strong data-i18n="profileNameLabel">Nom</strong> : <span id="profileFullName"></span></p>
+                <p><strong data-i18n="profileEmailLabel">Email</strong> : <span id="profileEmail"></span></p>
+                <p><strong data-i18n="profilePhoneLabel">Téléphone</strong> : <span id="profilePhone"></span></p>
+                <p><strong data-i18n="profileStatusLabel">Statut</strong> : <span id="profileStatus"></span></p>
+            </div>
+        </div>
+
+        <div class="chat-app" id="chatApp">
+            <aside class="chat-sidebar">
+                <div class="chat-sidebar-header" data-i18n="chatSidebarTitle">Contacts</div>
+                <ul class="chat-contacts" id="chatContacts">
+                    <li class="contact active" data-id="1" onclick="selectContact(1)">
+                        <div class="contact-name" data-i18n="contactAdmin">Admin</div>
+                        <div class="contact-last" data-i18n="contactMissionConfirmed">Mission confirmée</div>
+                    </li>
+                </ul>
+            </aside>
+
+            <section class="chat-panel">
+                <header class="chat-header" id="chatHeader" data-i18n="chatHeaderAdmin">Admin</header>
+
+                <div class="chat-content" id="chatContent"></div>
+
+                <div class="chat-footer">
+                    <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="envoyerImage(event)">
+                    <button type="button" id="photoButton" data-i18n="photoButton" onclick="document.getElementById('imageInput').click()">Photo</button>
+                    <button type="button" id="voiceButton" data-i18n="voiceButton" onclick="toggleVoiceRecording()">Enregistrer</button>
+                    <input type="text" id="messageInput" data-i18n-placeholder="messagePlaceholder" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter'){envoyerMessage();}">
+                    <button id="sendButton" data-i18n="sendButton" onclick="envoyerMessage()">Envoyer</button>
+                </div>
+            </section>
+        </div>
+
+    </div>
+</div>
+
+<script src="../js/i18n.js"></script>
+<script>
+    const conversations = {
+        1: [
+            { from: 'them', text: 'Bonjour Ahmed, la mission est confirmée.' },
+            { from: 'me', text: 'Parfait, je pars maintenant.' }
+        ]
+    };
+
+    let activeConversation = 1;
+
+    let mediaRecorder = null;
+    let voiceChunks = [];
+    let isRecording = false;
+
+    function renderConversation() {
+        const chatContent = document.getElementById('chatContent');
+        chatContent.innerHTML = '';
+
+        const messages = conversations[activeConversation] || [];
+        messages.forEach(msg => {
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${msg.from === 'me' ? 'me' : 'them'}`;
+
+            if (msg.type === 'image') {
+                const img = document.createElement('img');
+                img.src = msg.url;
+                img.alt = 'Photo envoyee';
+                img.style.maxWidth = '180px';
+                img.style.borderRadius = '8px';
+                bubble.appendChild(img);
+            } else if (msg.type === 'audio') {
+                const audio = document.createElement('audio');
+                audio.controls = true;
+                audio.src = msg.url;
+                audio.addEventListener('error', () => {
+                    bubble.textContent = window.i18nData?.[document.documentElement.lang || 'fr']?.audioUnsupported || 'Format audio non supporte.';
+                });
+                bubble.appendChild(audio);
+            } else {
+                const text = document.createElement('span');
+                text.textContent = msg.text;
+                bubble.appendChild(text);
+            }
+
+            chatContent.appendChild(bubble);
+        });
+
+        chatContent.scrollTop = chatContent.scrollHeight;
+    }
+
+    function selectContact(id) {
+        activeConversation = id;
+        const chatHeader = document.getElementById('chatHeader');
+        if (chatHeader) {
+            const headerKey = id === 1 ? 'chatHeaderAdmin' : 'chatHeaderClient';
+            chatHeader.dataset.i18n = headerKey;
+            translatePage(document.documentElement.lang || 'fr');
+        }
+
+        document.querySelectorAll('.chat-contacts .contact').forEach(el => {
+            el.classList.toggle('active', Number(el.dataset.id) === id);
+        });
+
+        renderConversation();
+    }
+
+    function applyDarkMode(isDark) {
+        document.body.classList.toggle('dark-mode', isDark);
+        const darkToggle = document.getElementById('darkToggle');
+        if (darkToggle) darkToggle.checked = isDark;
+        localStorage.setItem('darkMode', isDark ? '1' : '0');
+    }
+
+    function toggleDarkMode() {
+        const isDark = !document.body.classList.contains('dark-mode');
+        applyDarkMode(isDark);
+    }
+
+    function envoyerMessage() {
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        conversations[activeConversation] = conversations[activeConversation] || [];
+        conversations[activeConversation].push({ from: 'me', type: 'text', text });
+
+        input.value = '';
+        renderConversation();
+
+        setTimeout(() => {
+            const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+            conversations[activeConversation].push({ from: 'them', type: 'text', text: t.messageReceived || 'Message recu, merci.' });
+            renderConversation();
+        }, 600);
+    }
+
+    function envoyerImage(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const url = e.target.result;
+            conversations[activeConversation] = conversations[activeConversation] || [];
+            conversations[activeConversation].push({ from: 'me', type: 'image', url });
+            renderConversation();
+
+            setTimeout(() => {
+                const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+                conversations[activeConversation].push({ from: 'them', type: 'text', text: t.photoReceived || 'Photo recue.' });
+                renderConversation();
+            }, 600);
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+    }
+
+    function getSupportedAudioMimeType() {
+        const candidates = [
+            'audio/webm;codecs=opus',
+            'audio/webm',
+            'audio/ogg;codecs=opus',
+            'audio/ogg',
+            'audio/mp4',
+            'audio/wav'
+        ];
+
+        for (const mimeType of candidates) {
+            if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mimeType)) {
+                return mimeType;
+            }
+        }
+        return null;
+    }
+
+    async function toggleVoiceRecording() {
+        const btn = document.getElementById('voiceButton');
+
+        if (isRecording) {
+            mediaRecorder.stop();
+            isRecording = false;
+            const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+            btn.textContent = t.voiceButton || 'Enregistrer';
+            return;
+        }
+
+        if (!navigator.mediaDevices || !window.MediaRecorder) {
+            const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+            alert(t.voiceNotSupported || 'Enregistrement vocal non supporte sur ce navigateur.');
+            return;
+        }
+
+        const mimeType = getSupportedAudioMimeType();
+        if (!mimeType) {
+            const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+            alert(t.voiceNoFormat || 'Aucun format audio pris en charge pour lenregistrement.');
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            voiceChunks = [];
+            mediaRecorder = new MediaRecorder(stream, { mimeType });
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) {
+                    voiceChunks.push(e.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(voiceChunks, { type: mimeType });
+                const url = URL.createObjectURL(blob);
+
+                conversations[activeConversation] = conversations[activeConversation] || [];
+                conversations[activeConversation].push({ from: 'me', type: 'audio', url });
+                renderConversation();
+
+                setTimeout(() => {
+                    const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+                    conversations[activeConversation].push({ from: 'them', type: 'text', text: t.voiceReceived || 'Message vocal recu.' });
+                    renderConversation();
+                }, 600);
+
+                stream.getTracks().forEach(track => track.stop());
+            };
+
+            mediaRecorder.start();
+            isRecording = true;
+            const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+            btn.textContent = t.voiceButtonStop || 'Arreter';
+        } catch (err) {
+            console.error(err);
+            const t = window.i18nData?.[document.documentElement.lang || 'fr'] || window.i18nData?.fr || {};
+            alert(t.voiceMicError || 'Impossible dacceder au micro.');
+        }
+    }
+
+    function openProfilePanel() {
+        const panel = document.getElementById('profilePanel');
+        const button = document.getElementById('profileButton');
+        if (!panel || !button) return;
+        panel.classList.remove('hidden');
+        button.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeProfilePanel() {
+        const panel = document.getElementById('profilePanel');
+        const button = document.getElementById('profileButton');
+        if (!panel || !button) return;
+        panel.classList.add('hidden');
+        button.setAttribute('aria-expanded', 'false');
+    }
+
+    document.getElementById('profileButton')?.addEventListener('click', e => {
+        e.stopPropagation();
+        const panel = document.getElementById('profilePanel');
+        if (panel) {
+            panel.classList.toggle('hidden');
+            const isOpen = !panel.classList.contains('hidden');
+            document.getElementById('profileButton').setAttribute('aria-expanded', String(isOpen));
+        }
+    });
+
+    document.getElementById('closeProfilePanel')?.addEventListener('click', closeProfilePanel);
+    document.addEventListener('click', (e) => {
+        const panel = document.getElementById('profilePanel');
+        const button = document.getElementById('profileButton');
+        if (panel && !panel.classList.contains('hidden') && button && !button.contains(e.target) && !panel.contains(e.target)) {
+            closeProfilePanel();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuToggle = document.getElementById('menuToggle');
+        menuToggle?.addEventListener('click', () => {
+            document.body.classList.toggle('sidebar-open');
+        });
+
+        const storedDarkMode = localStorage.getItem('darkMode');
+        if (storedDarkMode !== null) {
+            applyDarkMode(storedDarkMode === '1');
+        }
+
+        const darkToggle = document.getElementById('darkToggle');
+        if (darkToggle) {
+            darkToggle.addEventListener('change', e => {
+                applyDarkMode(e.target.checked);
+            });
+        }
+
+        selectContact(activeConversation);
+
+        setupLanguageSwitcher('fr');
+
+        const driver = { firstName: 'Ahmed', lastName: 'Hamidi', email: 'ahmed.hamidi@example.com', phone: '+213 5 00 00 00 00', status: 'En ligne' };
+        document.getElementById('profileInitials').textContent = `${driver.firstName[0]}${driver.lastName[0]}`.toUpperCase();
+        document.getElementById('profileFullName').textContent = `${driver.firstName} ${driver.lastName}`;
+        document.getElementById('profileEmail').textContent = driver.email;
+        document.getElementById('profilePhone').textContent = driver.phone;
+        document.getElementById('profileStatus').textContent = driver.status;
+
+        document.addEventListener('app:language-changed', () => {
+            renderConversation();
+        });
+
+        lucide.createIcons();
+    });
+</script>
+</body>
+</html>
